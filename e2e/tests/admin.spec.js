@@ -49,6 +49,18 @@ test('login admin berhasil dan dashboard tampil', async ({ page }) => {
 test('semua halaman utama terbuka tanpa error', async ({ page }) => {
     await login(page);
 
+    await expect(
+        page.getByRole('heading', { name: 'Berita teknologi' }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Berita', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/news$/);
+    await expect(
+        page.getByRole('heading', { level: 1, name: /^Berita/ }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pilihan' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Semua' })).toBeVisible();
+
     await page.getByRole('link', { name: 'Catatan', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/notes$/);
     await expect(

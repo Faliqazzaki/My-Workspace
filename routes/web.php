@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminDataController;
 use App\Http\Controllers\AdminPasswordController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsSourceController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
@@ -66,6 +67,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::delete('/notes/{note}/work-items/{workItem}', [NoteController::class, 'detachWorkItem'])->name('notes.work-items.detach');
     Route::delete('/notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
 
+    Route::get('/news', [NewsController::class, 'index'])->name('news.index');
     Route::get('/news/sources', [NewsSourceController::class, 'index'])->name('news.sources.index');
     Route::post('/news/sources', [NewsSourceController::class, 'store'])->name('news.sources.store');
     Route::put('/news/sources/{newsSource}', [NewsSourceController::class, 'update'])->name('news.sources.update');

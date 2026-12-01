@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import NewsHighlights from '@/components/news/news-highlights';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
 import { formatDate, formatLongDate, isOverdue } from '@/lib/date';
@@ -71,6 +72,7 @@ export default function Admin({
     recentNotes = [],
     knowledge = {},
     knowledgeStats = {},
+    newsHighlights = {},
     activity = {},
     agenda = {},
 }) {
@@ -490,6 +492,8 @@ export default function Admin({
                     </div>
                 </div>
             </section>
+
+            <NewsHighlights newsHighlights={newsHighlights} />
 
             <section className="mt-4 rounded-xl border bg-card shadow-sm">
                 <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">

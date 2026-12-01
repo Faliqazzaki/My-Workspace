@@ -1,7 +1,7 @@
 # HANDOFF
 Terakhir: 2 Des 2026
-Item: NEWS-05 Pilih 3 berita terbaik per hari — SELESAI
-File utama: app/Services/News/ArticleSelector.php, app/Console/Commands/SelectNewsCommand.php, config/news.php, routes/console.php, tests/Feature/NewsSelectTest.php, AGENT_CONTEXT.md, FEATURES.md
-Status: news:select (--dry-run) memilih maks 3 artikel dari kandidat new/summarized 3 hari terakhir, skor recency + kata kunci dari config/news.php, maks 2 per sumber, idempoten per hari Asia/Jakarta, tanpa AI. Dijadwalkan dailyAt 00:30 setelah news:fetch.
-Verifikasi: 10 test Pest baru lolos (total 230 passed, 1656 assertions); check.sh hijau. Tidak ada panggilan jaringan/AI, tanpa migrasi baru, data pribadi PostgreSQL tidak berubah. graphify update . dijalankan.
-Berikutnya: NEWS-06 Widget berita di dashboard + halaman arsip, bersama NEWS-07 fallback.
+Item: NEWS-06 + NEWS-07 Widget berita & arsip — SELESAI
+File utama: app/Services/News/NewsHighlights.php, app/Http/Controllers/NewsController.php, app/Http/Controllers/AdminController.php, resources/js/components/news/news-highlights.jsx, resources/js/pages/admin/news/index.jsx, routes/web.php, tests/Feature/NewsArchiveTest.php
+Status: dashboard prop newsHighlights dengan fallback today → latest_selected → recent → empty, tanpa AI. Widget 3 kartu + arsip /admin/news (tab Pilihan/Semua, filter sumber, paginasi 12). Tidak ada refresh manual/data dummy.
+Verifikasi: 10 test Pest baru lolos (total 240 passed, 1840 assertions); check.sh hijau; npm run e2e hijau. PostgreSQL pribadi tidak diubah; tabel news mengikuti data uji Anda. graphify update . dijalankan.
+Berikutnya: AUTH-11 Hapus/nonaktifkan route Fortify yang tidak terpakai.

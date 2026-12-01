@@ -13,8 +13,9 @@ kebenaran**, lalu perbarui dokumen.
 > palette (Ctrl/Cmd + K) dengan pencarian global catatan/pekerjaan + shortcut
 > keyboard untuk aksi utama + toast global + riwayat aktivitas pekerjaan +
 > export/import data + notifikasi in-app tenggat + PWA & offline fallback +
-> sumber berita RSS dengan pengambilan terjadwal, dedupe, dan seleksi 3 artikel
-> harian sudah berjalan.
+> sumber berita RSS dengan pengambilan terjadwal, dedupe, seleksi 3 artikel
+> harian, widget "Berita teknologi" di dashboard, arsip berita, dan fallback
+> tanpa AI sudah berjalan.
 
 ---
 
@@ -92,7 +93,7 @@ kebenaran**, lalu perbarui dokumen.
   (list + detail dialog + Markdown + Kanban + kalender + proyek + subtask +
   saved views + riwayat aktivitas), Proyek/area (CRUD + arsip + progress),
   Data (export/import JSON + Markdown), Notifikasi in-app (dropdown tenggat), PWA (manifest + service worker + offline fallback).
-- Test: **230 test Pest lolos** (1656 assertions), build Vite berhasil.
+- Test: **240 test Pest lolos** (1840 assertions), build Vite berhasil.
 - Cara kerja: **satu increment kecil**, backend → frontend → test → quality gate
   → verifikasi PostgreSQL → update checklist.
 
@@ -181,7 +182,7 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 | Toast global | Selesai (`ToastProvider`, flash sukses/error/info, auto-dismiss) |
 | Command palette | Selesai (Ctrl/Cmd + K, navigasi, quick create, pencarian global) |
 | CI | Selesai (GitHub Actions: Pint, ESLint, Prettier, Pest, build) |
-| Dashboard | Selesai (data nyata + kebiasaan/streak + grafik aktivitas 7/30 hari) |
+| Dashboard | Selesai (data nyata + kebiasaan/streak + grafik aktivitas 7/30 hari + widget berita dengan fallback) |
 | Catatan | Selesai (CRUD, detail, dialog detail, Markdown, auto-save draft, tautan pekerjaan, arsip/restore, search, tag, pin) |
 | Pekerjaan | Selesai (CRUD, filter, status, tenggat, catatan, proyek, subtask, saved views, aksi massal, detail dialog, riwayat aktivitas) |
 | Markdown preview | Selesai (halaman detail + tab pratinjau editor) |
@@ -194,10 +195,10 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 | PWA | Selesai (web app manifest, service worker cache statis, fallback offline) |
 | Subtask | Selesai (checklist di form, progress `x/y` di kartu) |
 | Kalender | Selesai (tampilan bulan, navigasi, klik untuk edit) |
-| Berita AI | Sumber RSS + `news:fetch` + dedupe + `news:select` (seleksi 3 artikel harian) selesai; widget/arsip & fallback menyusul (NEWS-06/07) |
+| Berita AI | Selesai: sumber RSS, `news:fetch`, dedupe, `news:select`, widget dashboard, arsip berita, dan fallback tanpa AI (ringkasan AI NEWS-04 masih ditunda) |
 | Multi-agent | Belum |
 
-Angka test terakhir: **230 passed, 1656 assertions**.
+Angka test terakhir: **240 passed, 1840 assertions**.
 
 ---
 
@@ -300,6 +301,7 @@ app/
       AdminPasswordController.php  # ubah password admin
       NoteController.php           # CRUD catatan + pin
       NewsSourceController.php     # CRUD sumber berita + toggle aktif
+      NewsController.php           # arsip berita (tab Pilihan/Semua, filter)
       NotificationController.php   # endpoint JSON notifikasi in-app tenggat
       SearchController.php         # pencarian global catatan + pekerjaan
       SavedViewController.php      # simpan/hapus tampilan filter pekerjaan
@@ -327,6 +329,7 @@ app/
     NewsUrl.php                    # normalisasi + sha256 untuk dedupe
     FetchSummary.php               # ringkasan baru/dilewati/gagal
     ArticleSelector.php            # skor + seleksi 3 artikel (tanpa AI)
+    NewsHighlights.php             # fallback widget: today/latest_selected/recent/empty
   Services/Ai/
     AiProvider.php                 # interface summarize/chat/isAvailable
     AiUnavailableException.php     # satu exception untuk semua kegagalan AI
@@ -386,9 +389,11 @@ resources/
       admin/work-items/index.jsx   # pekerjaan + filter + saved views
       admin/projects/index.jsx     # proyek + progress
       admin/news-sources.jsx       # daftar/CRUD sumber berita
+      admin/news/index.jsx         # arsip berita + filter sumber + pagination
       auth/admin-login.jsx         # login
     components/
       command-palette.jsx          # palette Ctrl/Cmd+K (navigasi + quick create + pencarian global)
+      news/news-highlights.jsx     # widget 3 berita dashboard + fallback tanpa AI
       keyboard-shortcuts.jsx       # shortcut global + dialog bantuan (?)
       markdown-content.jsx         # render Markdown aman (GFM + sanitize)
       notifications-dropdown.jsx   # dropdown notifikasi tenggat di header
@@ -727,6 +732,7 @@ Prefix `/admin`, name prefix `admin.`, middleware `admin.auth`.
 | PUT | `/admin/projects/{project}` | `admin.projects.update` | ubah proyek |
 | PATCH | `/admin/projects/{project}/archive` | `admin.projects.archive` | arsip / kembalikan |
 | DELETE | `/admin/projects/{project}` | `admin.projects.destroy` | hapus proyek (pekerjaan tetap) |
+| GET | `/admin/news` | `admin.news.index` | arsip berita (tab Pilihan/Semua, filter sumber) |
 | GET | `/admin/news/sources` | `admin.news.sources.index` | daftar sumber berita |
 | POST | `/admin/news/sources` | `admin.news.sources.store` | tambah sumber |
 | PUT | `/admin/news/sources/{newsSource}` | `admin.news.sources.update` | ubah sumber |
@@ -826,6 +832,9 @@ Saat menambah route baru: ikuti pola di atas, tambahkan test tamu → redirect.
   Jangan menambahkan `bg-gradient-*` pada tombol.
 - Radius: kartu `rounded-xl`, panel `rounded-2xl`.
 - Dark mode wajib berfungsi (lihat `ThemeToggle`).
+- Widget/konten eksternal (mis. `@/components/news/news-highlights`) memakai
+  teks biasa, tautan `target="_blank" rel="noopener noreferrer"` hanya untuk
+  http/https, dan label mode yang jujur bila memakai fallback data.
 - Layout harus responsif (mobile → desktop), sidebar menjadi drawer di mobile.
 - Gunakan `cn()` dari `@/lib/utils` untuk conditional class.
 
@@ -1241,6 +1250,20 @@ Gunakan urutan ini agar hasilnya konsisten:
 
 ---
 
+### 14.12 Widget berita & arsip (NEWS-06/07, DASH-09)
+
+1. Dashboard menerima prop `newsHighlights` (`mode` + `articles`) dari
+   `AdminController` via `NewsHighlights`. Urutan fallback: `today` →
+   `latest_selected` → `recent` → `empty`. Tanpa AI; teks = `summary ?? excerpt`.
+2. Widget **Berita teknologi** menampilkan maksimal 3 kartu: judul (tautan keluar
+   aman), sumber, waktu terbit Asia/Jakarta, dan label mode yang jujur.
+   Mode `empty` memberi CTA ke halaman Sumber berita.
+3. Sidebar **Berita** → `/admin/news`: tab **Pilihan** (dikelompokkan per
+   `selected_date`) dan **Semua** (tanpa arsip), filter sumber, paginasi 12.
+4. Tidak ada tombol refresh manual yang memicu jaringan; tidak ada data dummy.
+
+---
+
 ## 15. Rancangan fitur berikutnya (spesifikasi)
 
 > Detail checklist dan ID ada di `FEATURES.md`. Bagian ini menjelaskan
@@ -1333,7 +1356,7 @@ judul/excerpt; daftar kata kunci di `config/news.php` (dapat diubah). Maksimal
 hari ini tidak berubah kecuali `--force`; pemilihan hari lalu tidak diubah.
 Test memakai `Carbon::setTestNow`.
 
-**NEWS-06 + NEWS-07 (spesifikasi):** widget "Berita teknologi" di dashboard
+**NEWS-06 + NEWS-07 (selesai):** widget "Berita teknologi" di dashboard
 menampilkan 3 artikel terpilih hari ini: judul sebagai tautan keluar
 (`rel="noopener noreferrer"`, hanya http/https), nama sumber, waktu terbit,
 teks = `summary ?? excerpt ?? judul`. Halaman arsip `/admin/news` dengan
@@ -1501,8 +1524,8 @@ Scheduler harian
   → summary + ai_usages
   → news:select (NEWS-05 selesai): skor kata kunci + recency
   → pilih 3 artikel (selected_date = today, tanpa AI)
-  → dashboard query selected hari ini (NEWS-06/07 menyusul)
-  → jika kosong/gagal: tampilkan artikel terbaru / sembunyikan widget
+  → dashboard query selected hari ini (NEWS-06/07 selesai)
+  → fallback: pilihan terakhir → artikel terbaru → empty state (tanpa AI)
 ```
 
 Aturan:
@@ -1521,7 +1544,9 @@ Aturan:
   SSRF yang tersisa (DNS rebinding).
 - NEWS-05 selesai: `news:select` harian pukul 00:30 (30 menit setelah
   `news:fetch`) memilih maksimal 3 artikel tanpa AI; idempoten per hari.
-  Widget/arsip/fallback (NEWS-06/07) belum dibuat.
+- NEWS-06/07 selesai: widget dashboard dan arsip `/admin/news` dengan urutan
+  fallback `today → latest_selected → recent → empty`. Tidak memanggil AI;
+  ringkasan AI (NEWS-04) masih ditunda.
 
 ---
 
@@ -1629,7 +1654,7 @@ berikutnya, test/build hijau.
 | --- | --- | --- |
 | Stack | Laravel + Inertia + React | Tidak rewrite ke Node |
 | Auth | Database + `is_admin` | AUTH-07/08 selesai; Fortify belum dibersihkan |
-| Dashboard | Data lokal nyata + kebiasaan | Berita AI ditunda |
+| Dashboard | Data lokal nyata + kebiasaan + widget berita (skor, tanpa AI) | Ringkasan AI (NEWS-04) ditunda |
 | Notes | Markdown + detail + preview + tautan pekerjaan | NOTE-08/09/10/11 selesai |
 | Work Items | List + Kanban + Kalender | Drag mengubah status |
 | Kalender | Bulanan berbasis tenggat | Navigasi di client |

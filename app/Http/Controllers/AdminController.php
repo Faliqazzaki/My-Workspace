@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Note;
 use App\Models\WorkItem;
+use App\Services\News\NewsHighlights;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
@@ -54,9 +55,23 @@ class AdminController extends Controller
             'recentNotes' => $recentNotes,
             'knowledge' => $this->knowledgeHabit(),
             'knowledgeStats' => $this->knowledgeStats(),
+            'newsHighlights' => $this->newsHighlights(),
             'activity' => $this->activitySeries(),
             'agenda' => $this->agendaSummary(),
         ]);
+    }
+
+    /**
+     * Sorotan berita untuk dashboard. Kegagalan query tidak boleh merusak
+     * halaman, sehingga fallback ke mode empty.
+     */
+    private function newsHighlights(): array
+    {
+        try {
+            return app(NewsHighlights::class)->get();
+        } catch (\Throwable) {
+            return ['mode' => 'empty', 'date' => null, 'articles' => []];
+        }
     }
 
     /**

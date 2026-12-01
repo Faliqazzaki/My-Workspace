@@ -29,6 +29,7 @@ const navigation = [
     { label: 'Catatan', href: '/admin/notes', icon: NotebookPen },
     { label: 'Pekerjaan', href: '/admin/work-items', icon: ClipboardList },
     { label: 'Proyek', href: '/admin/projects', icon: FolderKanban },
+    { label: 'Berita', href: '/admin/news', icon: Newspaper },
     {
         label: 'Sumber berita',
         href: '/admin/news/sources',
