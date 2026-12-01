@@ -12,7 +12,9 @@ kebenaran**, lalu perbarui dokumen.
 > (list + detail + Kanban + kalender + proyek + subtask + saved views) + command
 > palette (Ctrl/Cmd + K) dengan pencarian global catatan/pekerjaan + shortcut
 > keyboard untuk aksi utama + toast global + riwayat aktivitas pekerjaan +
-> export/import data + notifikasi in-app tenggat + PWA & offline fallback sudah berjalan.
+> export/import data + notifikasi in-app tenggat + PWA & offline fallback +
+> sumber berita RSS dengan pengambilan terjadwal, dedupe, dan seleksi 3 artikel
+> harian sudah berjalan.
 
 ---
 
@@ -90,7 +92,7 @@ kebenaran**, lalu perbarui dokumen.
   (list + detail dialog + Markdown + Kanban + kalender + proyek + subtask +
   saved views + riwayat aktivitas), Proyek/area (CRUD + arsip + progress),
   Data (export/import JSON + Markdown), Notifikasi in-app (dropdown tenggat), PWA (manifest + service worker + offline fallback).
-- Test: **167 test Pest lolos** (1324 assertions), build Vite berhasil.
+- Test: **230 test Pest lolos** (1656 assertions), build Vite berhasil.
 - Cara kerja: **satu increment kecil**, backend → frontend → test → quality gate
   → verifikasi PostgreSQL → update checklist.
 
@@ -192,10 +194,10 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 | PWA | Selesai (web app manifest, service worker cache statis, fallback offline) |
 | Subtask | Selesai (checklist di form, progress `x/y` di kartu) |
 | Kalender | Selesai (tampilan bulan, navigasi, klik untuk edit) |
-| Berita AI | Belum |
+| Berita AI | Sumber RSS + `news:fetch` + dedupe + `news:select` (seleksi 3 artikel harian) selesai; widget/arsip & fallback menyusul (NEWS-06/07) |
 | Multi-agent | Belum |
 
-Angka test terakhir: **167 passed, 1324 assertions**.
+Angka test terakhir: **230 passed, 1656 assertions**.
 
 ---
 
@@ -280,8 +282,9 @@ Hindari fungsi SQL khusus PostgreSQL di jalur yang dites, atau sediakan fallback
 | `php artisan db:backup` | backup `pg_dump` + retensi (default 14) |
 | `php artisan ai:ping` | uji provider AI dengan prompt singkat (minta konfirmasi; pakai token) |
 | `php artisan news:fetch` | antre pengambilan RSS sumber aktif (`--source=ID` untuk satu sumber) |
+| `php artisan news:select` | pilih 3 artikel terbaik hari ini (`--dry-run` tanpa menulis) |
 | `php artisan queue:work --stop-when-empty` | proses antrean sekali sampai habis |
-| `php artisan schedule:work` | jalankan scheduler harian (`db:backup`) |
+| `php artisan schedule:work` | jalankan scheduler harian (`db:backup`, `news:fetch`, `news:select`) — harus aktif agar jadwal berjalan |
 
 ---
 
@@ -309,7 +312,9 @@ app/
       HandleInertiaRequests.php    # share admin, flash, auth, sidebar
   Console/Commands/
     DatabaseBackupCommand.php      # db:backup via pg_dump
+    AiPingCommand.php              # ai:ping (prompt singkat, minta konfirmasi)
     FetchNewsCommand.php           # news:fetch -> job per sumber aktif
+    SelectNewsCommand.php          # news:select -> pilih 3 artikel hari ini
   Jobs/
     FetchNewsSource.php            # ambil RSS satu sumber + dedupe url_hash
   Services/News/
@@ -321,7 +326,7 @@ app/
     FeedFetchException.php         # kegagalan aman tanpa isi respons
     NewsUrl.php                    # normalisasi + sha256 untuk dedupe
     FetchSummary.php               # ringkasan baru/dilewati/gagal
-    AiPingCommand.php              # ai:ping (prompt singkat, minta konfirmasi)
+    ArticleSelector.php            # skor + seleksi 3 artikel (tanpa AI)
   Services/Ai/
     AiProvider.php                 # interface summarize/chat/isAvailable
     AiUnavailableException.php     # satu exception untuk semua kegagalan AI
@@ -340,6 +345,7 @@ app/
 config/
   admin.php                        # env akun admin awal
   ai.php                           # provider AI (default null), timeout, retry
+  news.php                         # batas, jendela, kata kunci + bobot seleksi berita
 database/
   factories/UserFactory.php        # state admin()
   factories/NewsSourceFactory.php
@@ -354,6 +360,7 @@ database/
     2026_11_23_190000_create_saved_views_table.php
     2026_11_24_000000_add_deleted_at_to_notes_table.php
     2026_11_25_200000_create_work_item_activities_table.php
+     2026_11_28_000000_add_query_performance_indexes.php
      2026_11_28_010000_create_news_tables.php
   seeders/AdminUserSeeder.php      # akun admin dari config
 public/
@@ -1219,6 +1226,21 @@ Gunakan urutan ini agar hasilnya konsisten:
 
 ---
 
+### 14.11 Seleksi berita harian (NEWS-05)
+
+1. `php artisan news:select` memanggil `ArticleSelector`; `--dry-run` hanya
+   menampilkan calon pilihan (judul, sumber, skor) tanpa menulis database.
+2. Kandidat: `new`/`summarized`, sumber aktif, terbit ≤3 hari (fallback
+   `created_at`), bukan `archived`/`selected`. Batas waktu Asia/Jakarta.
+3. Skor = recency + bobot kata kunci judul/excerpt dari `config/news.php`;
+   seri diurutkan `published_at` terbaru lalu `id`. Maksimal 3 dipilih,
+   maksimal 2 per sumber bila sumber lain masih ada (jika tidak, batas dilonggarkan).
+4. Simpan `status = selected`, `selected_date = hari ini (Asia/Jakarta)`.
+   Idempoten: 3 terpilih hari ini → tidak berubah; 1–2 → dilengkapi; tidak
+   memakai `AiProvider`. Dijadwalkan `dailyAt('00:30')` setelah `news:fetch`.
+
+---
+
 ## 15. Rancangan fitur berikutnya (spesifikasi)
 
 > Detail checklist dan ID ada di `FEATURES.md`. Bagian ini menjelaskan
@@ -1302,7 +1324,7 @@ AI gagal, tidak ada panggilan AI di test tanpa fake, biaya tercatat.
 
 **Out of scope:** personalisasi pembaca, newsletter, komentar.
 
-**NEWS-05 (spesifikasi):** command `news:select` dijadwalkan setelah `news:fetch`.
+**NEWS-05 (selesai):** command `news:select` dijadwalkan setelah `news:fetch`.
 Kandidat: artikel `new`/`summarized` dari sumber aktif, terbit dalam 3 hari
 terakhir, bukan `archived`. Skor = kebaruan + relevansi kata kunci pada
 judul/excerpt; daftar kata kunci di `config/news.php` (dapat diubah). Maksimal
@@ -1477,8 +1499,9 @@ Scheduler harian
   → news:summarize
   → AI provider (timeout + retry terbatas)
   → summary + ai_usages
-  → pilih 3 artikel (selected_date = today)
-  → dashboard query selected hari ini
+  → news:select (NEWS-05 selesai): skor kata kunci + recency
+  → pilih 3 artikel (selected_date = today, tanpa AI)
+  → dashboard query selected hari ini (NEWS-06/07 menyusul)
   → jika kosong/gagal: tampilkan artikel terbaru / sembunyikan widget
 ```
 
@@ -1496,6 +1519,9 @@ Aturan:
   `url_hash` mencegah artikel ganda. Ringkasan di command akurat bila antrean
   `sync`; dengan worker async lihat log job. ADR 0011 mendokumentasikan batasan
   SSRF yang tersisa (DNS rebinding).
+- NEWS-05 selesai: `news:select` harian pukul 00:30 (30 menit setelah
+  `news:fetch`) memilih maksimal 3 artikel tanpa AI; idempoten per hari.
+  Widget/arsip/fallback (NEWS-06/07) belum dibuat.
 
 ---
 

@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('db:backup')->daily()->withoutOverlapping();
 Schedule::command('news:fetch')->daily()->withoutOverlapping();
+Schedule::command('news:select')->dailyAt('00:30')->withoutOverlapping();

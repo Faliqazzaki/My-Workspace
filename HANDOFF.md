@@ -1,6 +1,7 @@
 # HANDOFF
-Terakhir: 28 Nov 2026
-Item: NEWS-02 + NEWS-03 Pengambilan RSS terjadwal + dedupe — SELESAI
-Status: news:fetch mengantre job per sumber aktif, scheduler harian, fetcher anti-SSRF, parser RSS/Atom, dedupe url_hash. 11 test Pest lolos, check.sh hijau, data pribadi tidak berubah. graphify update . dijalankan.
-Perapian dokumen: FEATURES.md (antrean, ditunda, kandidat lokal, tanggal), AGENT_CONTEXT §7/§15, HANDOFF ini. Tidak ada perubahan kode atau status item.
-Berikutnya: NEWS-05 Pilih 3 berita terbaik per hari (command news:select setelah news:fetch).
+Terakhir: 2 Des 2026
+Item: NEWS-05 Pilih 3 berita terbaik per hari — SELESAI
+File utama: app/Services/News/ArticleSelector.php, app/Console/Commands/SelectNewsCommand.php, config/news.php, routes/console.php, tests/Feature/NewsSelectTest.php, AGENT_CONTEXT.md, FEATURES.md
+Status: news:select (--dry-run) memilih maks 3 artikel dari kandidat new/summarized 3 hari terakhir, skor recency + kata kunci dari config/news.php, maks 2 per sumber, idempoten per hari Asia/Jakarta, tanpa AI. Dijadwalkan dailyAt 00:30 setelah news:fetch.
+Verifikasi: 10 test Pest baru lolos (total 230 passed, 1656 assertions); check.sh hijau. Tidak ada panggilan jaringan/AI, tanpa migrasi baru, data pribadi PostgreSQL tidak berubah. graphify update . dijalankan.
+Berikutnya: NEWS-06 Widget berita di dashboard + halaman arsip, bersama NEWS-07 fallback.

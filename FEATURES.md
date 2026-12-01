@@ -149,7 +149,7 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 - [x] **NEWS-02** Command terjadwal `news:fetch` + queue job
 - [x] **NEWS-03** Deduplikasi artikel berdasarkan URL/hash
 - [ ] **NEWS-04** Ringkasan artikel dengan AI (bahasa Indonesia)
-- [ ] **NEWS-05** Pilih 3 berita terbaik per hari
+- [x] **NEWS-05** Pilih 3 berita terbaik per hari
 - [ ] **NEWS-06** Widget berita di dashboard + halaman arsip
 - [ ] **NEWS-07** Fallback saat AI/API gagal
 - [ ] **NEWS-08** Log biaya/token AI
@@ -177,7 +177,7 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 
 ## 10. Kualitas & Observability
 
-- [x] **QA-01** 127 test Pest lolos (995 assertion)
+- [x] **QA-01** Suite test Pest lolos (jumlah terbaru: lihat AGENT_CONTEXT §3)
 - [x] **QA-02** Test fitur untuk auth, catatan (termasuk detail), pekerjaan, dashboard
 - [x] **QA-03** Format PHP dengan Pint
 - [x] **QA-04** Lint JS dengan ESLint + format Prettier
@@ -201,28 +201,27 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 | UI | 10 | 12 |
 | Dashboard | 9 | 11 |
 | Catatan | 14 | 16 |
-| Pekerjaan | 19 | 20 |
+| Pekerjaan | 19 | 21 |
 | Pengetahuan & Produktivitas | 6 | 12 |
-| Berita & AI | 4 | 13 |
+| Berita & AI | 5 | 13 |
 | Multi-Agent | 0 | 10 |
 | Kualitas | 8 | 12 |
 
-**Total: 88 dari 127 item selesai.**
+**Total: 89 dari 128 item selesai.**
 
 ## Antrean berikutnya (urut, lokal dulu)
 
 Fitur yang bisa dikerjakan tanpa layanan eksternal/AI:
 
-1. NEWS-05 Pilih 3 berita terbaik per hari
-2. NEWS-06 Widget berita di dashboard + halaman arsip (sertakan NEWS-07 fallback; NEWS-07 dicentang bersama bila acceptance terpenuhi)
-3. AUTH-11 Hapus/nonaktifkan route Fortify yang tidak terpakai
-4. UI-12 Halaman 404/500 yang ramah
-5. UI-10 Audit aksesibilitas (axe via Playwright; QA-07 bisa ikut bila tes otomatis ditambahkan)
-6. WORK-17 Lampiran file (tunggu model yang kuat; wajib memperluas backup)
+1. NEWS-06 Widget berita di dashboard + halaman arsip (sertakan NEWS-07 fallback; NEWS-07 dicentang bersama bila acceptance terpenuhi)
+2. AUTH-11 Hapus/nonaktifkan route Fortify yang tidak terpakai
+3. UI-12 Halaman 404/500 yang ramah
+4. UI-10 Audit aksesibilitas (axe via Playwright; QA-07 bisa ikut bila tes otomatis ditambahkan)
+5. WORK-17 Lampiran file (tunggu model yang kuat; wajib memperluas backup)
 
 Ditunda (butuh API key/biaya token): NEWS-04, NEWS-08, AI-02..05. Butuh service eksternal: AGT-05..10.
 
-Kandidat lokal lain (belum diurutkan): AUTH-10, NOTE-14, NOTE-15, DASH-11, PROD-01, PROD-02, PROD-03, PROD-09, KNOW-03, KNOW-04, QA-07, QA-08, QA-09, QA-11, WORK-16, AGT-01..04.
+Kandidat lokal lain (belum diurutkan): AUTH-10, AUTH-12, NOTE-14, NOTE-15, DASH-11, PROD-01, PROD-02, PROD-03, PROD-09, KNOW-03, KNOW-04, QA-07, QA-08, QA-09, QA-11, WORK-16, AGT-01..04.
 
 ## Non-goals saat ini
 
