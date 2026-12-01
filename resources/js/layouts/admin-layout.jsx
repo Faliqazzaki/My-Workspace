@@ -86,13 +86,25 @@ export default function AdminLayout({ title = 'Beranda', children }) {
         router.post('/keluar');
     };
 
-    const isActive = (href) => {
-        if (href === '/admin') {
-            return url === '/admin' || url.startsWith('/admin?');
-        }
+    // Beberapa rute bersarang (mis. /admin/news/sources) juga cocok dengan
+    // induknya (/admin/news). Pilih rute paling spesifik agar hanya satu menu
+    // yang aktif.
+    const activeHref =
+        navigation
+            .filter(({ href }) => {
+                if (href === '/admin') {
+                    return url === '/admin' || url.startsWith('/admin?');
+                }
 
-        return url.startsWith(href);
-    };
+                return (
+                    url === href ||
+                    url.startsWith(`${href}?`) ||
+                    url.startsWith(`${href}/`)
+                );
+            })
+            .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
+
+    const isActive = (href) => activeHref === href;
 
     return (
         <>

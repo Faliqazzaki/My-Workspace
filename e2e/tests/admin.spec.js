@@ -60,6 +60,12 @@ test('semua halaman utama terbuka tanpa error', async ({ page }) => {
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Pilihan' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Semua' })).toBeVisible();
+    await expect(
+        page.getByRole('link', { name: 'Berita', exact: true }),
+    ).toHaveClass(/bg-indigo-500\/10/);
+    await expect(
+        page.getByRole('link', { name: 'Sumber berita', exact: true }),
+    ).not.toHaveClass(/bg-indigo-500\/10/);
 
     await page.getByRole('link', { name: 'Catatan', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/notes$/);
@@ -97,6 +103,12 @@ test('semua halaman utama terbuka tanpa error', async ({ page }) => {
     await expect(
         page.getByRole('heading', { level: 1, name: /^Sumber berita/ }),
     ).toBeVisible();
+    await expect(
+        page.getByRole('link', { name: 'Sumber berita', exact: true }),
+    ).toHaveClass(/bg-indigo-500\/10/);
+    await expect(
+        page.getByRole('link', { name: 'Berita', exact: true }),
+    ).not.toHaveClass(/bg-indigo-500\/10/);
 
     await page.getByRole('link', { name: 'Data', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/data$/);
