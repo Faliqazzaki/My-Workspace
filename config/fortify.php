@@ -1,7 +1,5 @@
 <?php
 
-use Laravel\Fortify\Features;
-
 return [
 
     /*
@@ -143,15 +141,8 @@ return [
     |
     */
 
-    'features' => [
-        Features::registration(),
-        Features::resetPasswords(),
-        Features::emailVerification(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0
-        ]),
-    ],
+    // Fortify dinonaktifkan untuk pemakaian lokal satu admin (AUTH-11).
+    // Alur login admin memakai AdminAuthController di routes/web.php.
+    'features' => [],
 
 ];

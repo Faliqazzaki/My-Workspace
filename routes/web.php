@@ -13,7 +13,6 @@ use App\Http\Controllers\SavedViewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\WorkItemController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [AdminAuthController::class, 'showLogin'])->name('home');
 
@@ -91,9 +90,3 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::get('/work-items/{workItem}/activities', [WorkItemController::class, 'activities'])->name('work-items.activities');
     Route::delete('/work-items/{workItem}', [WorkItemController::class, 'destroy'])->name('work-items.destroy');
 });
-
-Route::get('dashboard', function () {
-    return Inertia::render('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-require __DIR__.'/settings.php';

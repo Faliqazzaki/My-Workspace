@@ -15,7 +15,8 @@ kebenaran**, lalu perbarui dokumen.
 > export/import data + notifikasi in-app tenggat + PWA & offline fallback +
 > sumber berita RSS dengan pengambilan terjadwal, dedupe, seleksi 3 artikel
 > harian, widget "Berita teknologi" di dashboard, arsip berita, dan fallback
-> tanpa AI sudah berjalan.
+> tanpa AI sudah berjalan. Rute Fortify/settings starter kit sudah
+> dinonaktifkan; satu-satunya alur auth adalah login admin lokal.
 
 ---
 
@@ -93,7 +94,7 @@ kebenaran**, lalu perbarui dokumen.
   (list + detail dialog + Markdown + Kanban + kalender + proyek + subtask +
   saved views + riwayat aktivitas), Proyek/area (CRUD + arsip + progress),
   Data (export/import JSON + Markdown), Notifikasi in-app (dropdown tenggat), PWA (manifest + service worker + offline fallback).
-- Test: **240 test Pest lolos** (1840 assertions), build Vite berhasil.
+- Test: **221 test Pest lolos** (1753 assertions), build Vite berhasil.
 - Cara kerja: **satu increment kecil**, backend → frontend → test → quality gate
   → verifikasi PostgreSQL → update checklist.
 
@@ -176,7 +177,7 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 
 | Area | Status |
 | --- | --- |
-| Login admin | Selesai (database + halaman Keamanan) |
+| Login admin | Selesai (database + halaman Keamanan; Fortify starter kit dinonaktifkan) |
 | Shell admin | Selesai |
 | Keyboard shortcuts | Selesai (`?` bantuan, `n`/`w` buat, `g`+`h/n/w/p` navigasi, `/` cari) |
 | Toast global | Selesai (`ToastProvider`, flash sukses/error/info, auto-dismiss) |
@@ -198,7 +199,7 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 | Berita AI | Selesai: sumber RSS, `news:fetch`, dedupe, `news:select`, widget dashboard, arsip berita, dan fallback tanpa AI (ringkasan AI NEWS-04 masih ditunda) |
 | Multi-agent | Belum |
 
-Angka test terakhir: **240 passed, 1840 assertions**.
+Angka test terakhir: **221 passed, 1753 assertions**.
 
 ---
 
@@ -306,7 +307,6 @@ app/
       SearchController.php         # pencarian global catatan + pekerjaan
       SavedViewController.php      # simpan/hapus tampilan filter pekerjaan
       WorkItemController.php       # CRUD pekerjaan + status + riwayat aktivitas
-      Settings/                    # sisa starter kit (belum dipakai admin)
     Rules/
       SafeNewsUrl.php              # tolak skema non-http & host lokal/privat
     Middleware/
@@ -448,7 +448,8 @@ Browser
   Plugin Wayfinder terpasang tetapi belum dipakai untuk fitur admin.
 - Shared props dari `HandleInertiaRequests`:
   - `admin` → `{ username }` atau `null`
-  - `auth.user` → user Fortify (tidak dipakai admin)
+  - `auth.user` → user guard standar (tetap dibagikan untuk kompatibilitas;
+    Fortify sudah dinonaktifkan dan UI admin memakai prop `admin`)
   - `flash.success`, `flash.error`, `flash.info` (dirender sebagai toast)
   - `sidebarOpen`, `name`
 
@@ -490,11 +491,12 @@ php artisan db:seed --class=AdminUserSeeder
 - `AUTH-07` — kredensial hardcoded diganti tabel `users` + hash.
 - `AUTH-08` — halaman ubah password.
 - `AUTH-09` — remember me + masa berlaku session yang jelas.
+- `AUTH-11` — rute Fortify/settings starter kit dinonaktifkan; satu-satunya
+  alur auth adalah login admin lokal (ADR 0012).
 
 ### Berikutnya
 
-- `AUTH-11` — hapus/nonaktifkan route Fortify yang tidak terpakai (antrean
-  `FEATURES.md`; lihat spesifikasi di §15.11).
+- `UI-12` — halaman 404/500 yang ramah (antrean `FEATURES.md`).
 - `AUTH-10` — audit log login (kandidat lokal lain, belum diurutkan).
 
 ### Aturan
@@ -504,9 +506,10 @@ php artisan db:seed --class=AdminUserSeeder
 - Gunakan `Auth::user()` dan pastikan `is_admin` untuk akses admin.
 - Jangan menampilkan kredensial di UI atau log.
 - Jika menambah user selain admin, tetap batasi akses `/admin` lewat `is_admin`.
-- Route Fortify (`/login`, `/register`, settings) masih ada tetapi tidak
-  terhubung ke UI admin. Registrasi Fortify tidak memberi akses `/admin`
-  karena middleware mengecek `is_admin`.
+- Rute Fortify (`/login`, `/register`, `/settings/*`, two-factor, verifikasi)
+  sudah **tidak terdaftar** (`Fortify::ignoreRoutes()`). `/register` dan
+  rute starter kit lainnya mengembalikan 404; tidak ada user publik yang dibuat.
+  Jangan menambahkan `route('login')` kembali tanpa kebutuhan eksplisit.
 
 ---
 
@@ -757,8 +760,9 @@ membuka dialog tambah dari command palette; tidak mengubah query filter.
 (maks 5 per model, catatan terarsip tidak ikut). Query kosong menghasilkan dua
 array kosong. Endpoint ini dipakai command palette, bukan halaman Inertia.
 
-Route lain yang ada tetapi **tidak dipakai**: `GET /dashboard` (Fortify auth),
-`/settings/*`, `/login`, `/register`.
+Route starter kit **`tidak ada lagi`**: `GET /dashboard`, `/settings/*`,
+`/login`, `/register`, reset password, verifikasi email, dan two-factor
+semuanya mengembalikan 404 (AUTH-11, ADR 0012). Entry aplikasi tetap `/`.
 
 Saat menambah route baru: ikuti pola di atas, tambahkan test tamu → redirect.
 
@@ -1477,7 +1481,7 @@ hasil per model. Command palette men-debounce 250ms, menampilkan grup
 Test: tamu redirect, query kosong, pencarian lintas model + isi/deskripsi,
 arsip dikecualikan, dan batas hasil (`tests/Feature/SearchTest.php`).
 
-### 15.11 AUTH-11 — Bersihkan route Fortify tak terpakai
+### 15.11 AUTH-11 — Bersihkan route Fortify tak terpakai (selesai)
 
 Inventarisasi dulu dengan `php artisan route:list` dan konfigurasi Fortify.
 Nonaktifkan/hapus hanya yang jelas tidak dipakai UI admin: registrasi, reset
@@ -1653,7 +1657,7 @@ berikutnya, test/build hijau.
 | Topik | Keputusan | Catatan |
 | --- | --- | --- |
 | Stack | Laravel + Inertia + React | Tidak rewrite ke Node |
-| Auth | Database + `is_admin` | AUTH-07/08 selesai; Fortify belum dibersihkan |
+| Auth | Database + `is_admin` | AUTH-07/08/09/11 selesai; login admin satu-satunya alur |
 | Dashboard | Data lokal nyata + kebiasaan + widget berita (skor, tanpa AI) | Ringkasan AI (NEWS-04) ditunda |
 | Notes | Markdown + detail + preview + tautan pekerjaan | NOTE-08/09/10/11 selesai |
 | Work Items | List + Kanban + Kalender | Drag mengubah status |
@@ -1663,7 +1667,7 @@ berikutnya, test/build hijau.
 | Notes | Detail `/admin/notes/{note}` | Update diarahkan ke detail |
 | Agent | Service terpisah | Laravel control plane |
 | Wayfinder | Tidak dipakai admin | URL string literal |
-| Fortify | Terpasang, tidak terhubung | Hapus/integrasikan nanti |
+| Fortify | Dinonaktifkan (`ignoreRoutes`) | Paket/migrasi tetap ada; ADR 0012; 2FA admin = AUTH-12 |
 | `/dashboard` | Tidak dipakai | Entry admin adalah `/` |
 | Tests | SQLite in-memory | Verifikasi terpisah di PostgreSQL |
 | Deployment | Pemakaian lokal pribadi | Tidak dideploy ke server publik; FND-09, NOTE-16, PROD-06, PROD-07a dibatalkan |
@@ -1672,8 +1676,8 @@ berikutnya, test/build hijau.
 
 Known issues:
 
-1. Route Fortify dan settings tidak terhubung ke UI admin; registrasi Fortify
-   masih aktif tetapi tidak memberi akses `/admin` karena cek `is_admin`.
+1. (Terselesaikan AUTH-11.) Route Fortify dan settings starter kit sudah
+   dinonaktifkan; registrasi publik tidak lagi membuat user.
 2. Helper test global bisa bentrok nama. Gunakan `adminUser()` dari
    `tests/Pest.php`; helper baru harus unik.
 3. Detail pekerjaan memakai dialog, belum ada halaman detail terpisah.

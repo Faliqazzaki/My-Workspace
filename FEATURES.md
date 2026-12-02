@@ -50,7 +50,7 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 - [x] **AUTH-08** Ubah password dari halaman **Keamanan**
 - [x] **AUTH-09** Remember me + masa berlaku session yang jelas
 - [ ] **AUTH-10** Audit log login (waktu, IP, user agent)
-- [ ] **AUTH-11** Hapus atau integrasikan route Fortify yang tidak terpakai
+- [x] **AUTH-11** Hapus atau integrasikan route Fortify yang tidak terpakai
 - [ ] **AUTH-12** Pertimbangkan 2FA untuk akun admin
 
 ## 3. Admin Shell & UI
@@ -197,7 +197,7 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 | Area | Selesai | Total |
 | --- | ---: | ---: |
 | Fondasi | 9 | 9 |
-| Autentikasi | 9 | 12 |
+| Autentikasi | 10 | 12 |
 | UI | 10 | 12 |
 | Dashboard | 10 | 11 |
 | Catatan | 14 | 16 |
@@ -207,16 +207,15 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 | Multi-Agent | 0 | 10 |
 | Kualitas | 8 | 12 |
 
-**Total: 92 dari 128 item selesai.**
+**Total: 93 dari 128 item selesai.**
 
 ## Antrean berikutnya (urut, lokal dulu)
 
 Fitur yang bisa dikerjakan tanpa layanan eksternal/AI:
 
-1. AUTH-11 Hapus/nonaktifkan route Fortify yang tidak terpakai
-2. UI-12 Halaman 404/500 yang ramah
-3. UI-10 Audit aksesibilitas (axe via Playwright; QA-07 bisa ikut bila tes otomatis ditambahkan)
-4. WORK-17 Lampiran file (tunggu model yang kuat; wajib memperluas backup)
+1. UI-12 Halaman 404/500 yang ramah
+2. UI-10 Audit aksesibilitas (axe via Playwright; QA-07 bisa ikut bila tes otomatis ditambahkan)
+3. WORK-17 Lampiran file (tunggu model yang kuat; wajib memperluas backup)
 
 Ditunda (butuh API key/biaya token): NEWS-04, NEWS-08, AI-02..05. Butuh service eksternal: AGT-05..10.
 
