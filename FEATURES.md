@@ -66,7 +66,7 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 - [x] **UI-09** Keyboard shortcuts untuk aksi utama
 - [ ] **UI-10** Audit aksesibilitas (fokus, label, kontras, navigasi keyboard)
 - [x] **UI-11** Toast global (bukan hanya banner flash)
-- [ ] **UI-12** Halaman 404/500 yang ramah
+- [x] **UI-12** Halaman 404/500 yang ramah
 
 ## 4. Dashboard
 
@@ -198,7 +198,7 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 | --- | ---: | ---: |
 | Fondasi | 9 | 9 |
 | Autentikasi | 10 | 12 |
-| UI | 10 | 12 |
+| UI | 11 | 12 |
 | Dashboard | 10 | 11 |
 | Catatan | 14 | 16 |
 | Pekerjaan | 19 | 21 |
@@ -207,15 +207,14 @@ untuk **apa yang sudah selesai** dan **apa yang akan dibangun**.
 | Multi-Agent | 0 | 10 |
 | Kualitas | 8 | 12 |
 
-**Total: 93 dari 128 item selesai.**
+**Total: 94 dari 128 item selesai.**
 
 ## Antrean berikutnya (urut, lokal dulu)
 
 Fitur yang bisa dikerjakan tanpa layanan eksternal/AI:
 
-1. UI-12 Halaman 404/500 yang ramah
-2. UI-10 Audit aksesibilitas (axe via Playwright; QA-07 bisa ikut bila tes otomatis ditambahkan)
-3. WORK-17 Lampiran file (tunggu model yang kuat; wajib memperluas backup)
+1. UI-10 Audit aksesibilitas (axe via Playwright; QA-07 bisa ikut bila tes otomatis ditambahkan)
+2. WORK-17 Lampiran file (tunggu model yang kuat; wajib memperluas backup)
 
 Ditunda (butuh API key/biaya token): NEWS-04, NEWS-08, AI-02..05. Butuh service eksternal: AGT-05..10.
 

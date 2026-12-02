@@ -16,7 +16,8 @@ kebenaran**, lalu perbarui dokumen.
 > sumber berita RSS dengan pengambilan terjadwal, dedupe, seleksi 3 artikel
 > harian, widget "Berita teknologi" di dashboard, arsip berita, dan fallback
 > tanpa AI sudah berjalan. Rute Fortify/settings starter kit sudah
-> dinonaktifkan; satu-satunya alur auth adalah login admin lokal.
+> dinonaktifkan; satu-satunya alur auth adalah login admin lokal. Halaman error
+> ramah (403/404/419/429/500/503) tersedia saat debug nonaktif.
 
 ---
 
@@ -94,7 +95,7 @@ kebenaran**, lalu perbarui dokumen.
   (list + detail dialog + Markdown + Kanban + kalender + proyek + subtask +
   saved views + riwayat aktivitas), Proyek/area (CRUD + arsip + progress),
   Data (export/import JSON + Markdown), Notifikasi in-app (dropdown tenggat), PWA (manifest + service worker + offline fallback).
-- Test: **221 test Pest lolos** (1753 assertions), build Vite berhasil.
+- Test: **229 test Pest lolos** (1787 assertions), build Vite berhasil.
 - Cara kerja: **satu increment kecil**, backend → frontend → test → quality gate
   → verifikasi PostgreSQL → update checklist.
 
@@ -178,6 +179,7 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 | Area | Status |
 | --- | --- |
 | Login admin | Selesai (database + halaman Keamanan; Fortify starter kit dinonaktifkan) |
+| Halaman error | Selesai (Inertia `error.jsx`, 403/404/419/429/500/503, debug tetap bawaan Laravel) |
 | Shell admin | Selesai |
 | Keyboard shortcuts | Selesai (`?` bantuan, `n`/`w` buat, `g`+`h/n/w/p` navigasi, `/` cari) |
 | Toast global | Selesai (`ToastProvider`, flash sukses/error/info, auto-dismiss) |
@@ -199,7 +201,7 @@ timpa `HANDOFF.md`. Hapus data uji yang dibuat di PostgreSQL.
 | Berita AI | Selesai: sumber RSS, `news:fetch`, dedupe, `news:select`, widget dashboard, arsip berita, dan fallback tanpa AI (ringkasan AI NEWS-04 masih ditunda) |
 | Multi-agent | Belum |
 
-Angka test terakhir: **221 passed, 1753 assertions**.
+Angka test terakhir: **229 passed, 1787 assertions**.
 
 ---
 
@@ -391,6 +393,7 @@ resources/
       admin/news-sources.jsx       # daftar/CRUD sumber berita
       admin/news/index.jsx         # arsip berita + filter sumber + pagination
       auth/admin-login.jsx         # login
+      error.jsx                    # halaman error ramah (berdiri sendiri)
     components/
       command-palette.jsx          # palette Ctrl/Cmd+K (navigasi + quick create + pencarian global)
       news/news-highlights.jsx     # widget 3 berita dashboard + fallback tanpa AI
@@ -405,6 +408,7 @@ resources/
       work-items/work-item-detail-dialog.jsx # detail + Markdown + riwayat
       ui/                          # shadcn
 routes/web.php                     # semua route admin
+bootstrap/app.php                  # withExceptions -> render error.jsx (debug mati)
 .github/workflows/ci.yml           # quality gate CI (push/PR main)
 tests/Feature/                     # test Pest
 tests/Pest.php                     # helper adminUser()
@@ -792,6 +796,9 @@ Saat menambah route baru: ikuti pola di atas, tambahkan test tamu → redirect.
 - Urutan pekerjaan: belum selesai dulu, lalu `due_date` (null terakhir), lalu
   `created_at` terbaru.
 - Dashboard: agregasi langsung, batasi daftar (5 pekerjaan aktif, 4 catatan).
+- Error: render halaman Inertia `error` hanya saat `app.debug = false`; untuk
+  `expectsJson`/`isJson` biarkan Laravel menjawab JSON. Jangan pernah mengirim
+  pesan exception, stack trace, path, atau SQL ke halaman 500.
 - Index baru hanya jika ada bukti `EXPLAIN (ANALYZE, BUFFERS)`; ukur pada data
   sintetik di schema sementara (`qa10_tmp`), jangan menebak. Index yang hanya
   dipakai PostgreSQL dibungkus pengecekan driver agar SQLite tetap lolos.
@@ -818,7 +825,8 @@ Saat menambah route baru: ikuti pola di atas, tambahkan test tamu → redirect.
 ### Struktur halaman
 
 - Halaman admin berada di `resources/js/pages/admin/...`.
-- Selalu bungkus dengan `AdminLayout` dan beri `title`.
+- Selalu bungkus dengan `AdminLayout` dan beri `title` — **kecuali** halaman
+  `error.jsx` yang berdiri sendiri dan tidak bergantung shared props.
 - Gunakan komponen `@/components/ui/*` (button, dialog, input, label, spinner).
 - Gunakan `InputError` untuk error validasi.
 - Gunakan `useForm` Inertia untuk form; `router.patch/delete/get` untuk aksi lain.
@@ -1490,7 +1498,7 @@ Jangan merusak login admin di `/`, logout, serta halaman Keamanan. Test: rute
 lama tidak lagi dapat diakses dan login/logout admin tetap berjalan. Hapus
 known issue terkait di §19 setelah selesai.
 
-### 15.12 UI-12 — Halaman error ramah
+### 15.12 UI-12 — Halaman error ramah (selesai)
 
 Halaman 403/404/500/503 berbahasa Indonesia dengan tautan kembali, aktif saat
 `APP_DEBUG=false`; mode debug tetap memakai halaman bawaan Laravel. Test untuk
@@ -1689,6 +1697,9 @@ Known issues:
    rentang bulan jika jumlah item sudah sangat besar.
 8. Backup harian hanya jalan saat komputer menyala dan scheduler aktif;
    tidak ada retry otomatis jika jadwal terlewat.
+9. Halaman error 404 tidak memakai versi Inertia dari middleware, sehingga
+   klik **Kembali ke Beranda** memicu 409 (reload penuh) sebelum menuju `/admin`.
+   Ini mekanisme Inertia dan sengaja dikecualikan hanya di skenario e2e error.
 
 ---
 

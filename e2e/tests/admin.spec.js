@@ -6,11 +6,21 @@ const test = base.extend({
     page: async ({ page }, use) => {
         const browserErrors = [];
 
+        // Skenario halaman error 404 sengaja memicu log konsol standar browser
+        // untuk respons 404, dan Inertia memaksa reload penuh (409) karena halaman
+        // error tidak memakai shared props/versi middleware. Hanya 404/409 pada
+        // skenario ini yang diabaikan; pageerror dan skenario lain tetap ketat.
+        const is404Scenario = test.info().title.includes('halaman error 404');
+
         page.on('pageerror', (error) => {
             browserErrors.push(`pageerror: ${error.message}`);
         });
         page.on('console', (message) => {
             if (message.type() === 'error') {
+                if (is404Scenario && /\b(404|409)\b/.test(message.text())) {
+                    return;
+                }
+
                 browserErrors.push(`console.error: ${message.text()}`);
             }
         });
@@ -217,4 +227,23 @@ test('toggle dark mode tanpa error', async ({ page }) => {
 
     await page.getByRole('button', { name: 'Aktifkan mode terang' }).click();
     await expect(html).not.toHaveClass(/dark/);
+});
+
+test('halaman error 404 tampil setelah login', async ({ page }) => {
+    await login(page);
+    await page.goto('/tidak-ada-e2e');
+
+    await expect(
+        page.getByRole('heading', { name: 'Halaman tidak ditemukan' }),
+    ).toBeVisible();
+    const home = page.getByRole('link', { name: 'Kembali ke Beranda' });
+
+    await expect(home).toBeVisible();
+    // Untuk 404 langsung, middleware web tidak berjalan sehingga server bisa
+    // mengirim '/'; rute itu mengalihkan admin ke '/admin'.
+    expect(['/', '/admin']).toContain(await home.getAttribute('href'));
+    await expect(page.getByRole('button', { name: 'Kembali' })).toBeVisible();
+
+    await home.click();
+    await expect(page).toHaveURL(/\/admin$/);
 });
